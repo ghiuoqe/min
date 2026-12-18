@@ -1,307 +1,1297 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>배드민턴 동아리 기술 시범</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Google Fonts: Jua -->
-    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Jua', sans-serif;
-            touch-action: manipulation;
-        }
-        .court-bg {
-            background: linear-gradient(135deg, #166534 0%, #15803d 100%);
-        }
-        @keyframes bounce-gentle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-        .animate-bounce-gentle {
-            animation: bounce-gentle 1.5s infinite ease-in-out;
-        }
-        @keyframes smash-move {
-            0% { transform: translate(0, 0) scale(1); }
-            30% { transform: translate(20px, -40px) scale(1.1) rotate(15deg); }
-            60% { transform: translate(-30px, 10px) scale(0.9) rotate(-10deg); }
-            100% { transform: translate(0, 0) scale(1); }
-        }
-        .animate-smash {
-            animation: smash-move 0.6s ease-in-out;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>배드민턴 동아리 기술 시범 앱</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Jua & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            jua: ['Jua', 'sans-serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF9F0',
+            creamDark: '#F5E9D3',
+            court: '#109A72',
+            courtLight: '#17B588',
+            courtDark: '#0C7D5C',
+            woodLight: '#F3D2A2',
+            woodDark: '#DFB175',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #fff6e6;
+      background-image:
+        radial-gradient(#f2dec0 1.5px, transparent 1.5px),
+        linear-gradient(180deg, #fffaf0 0%, #fcebd2 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: #2b211a;
+      overflow-x: hidden;
+    }
+
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* 부드러운 버튼 3D 효과 */
+    .btn-pop {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease;
+    }
+    .btn-pop:hover {
+      transform: translateY(-2px);
+    }
+    .btn-pop:active {
+      transform: translateY(2px);
+    }
+
+    /* 반짝이 애니메이션 */
+    @keyframes sparkleTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(0.72) rotate(18deg); opacity: 0.65; }
+    }
+    .sparkle-anim {
+      animation: sparkleTwinkle 1.6s ease-in-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    .sparkle-anim-delay {
+      animation: sparkleTwinkle 1.9s ease-in-out 0.55s infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* 둥실둥실 부유 애니메이션 */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    .float-anim {
+      animation: floatSoft 2.8s ease-in-out infinite;
+    }
+    .float-anim-slow {
+      animation: floatSoft 3.6s ease-in-out 0.8s infinite;
+    }
+
+    /* 캐릭터 숨쉬기 */
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(2.5px) scaleY(0.985); }
+    }
+    .char-breathe {
+      animation: breathe 2.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+
+    /* 눈 깜빡임 */
+    @keyframes blinkEyes {
+      0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
+      48%, 98% { transform: scaleY(0.08); }
+    }
+    .char-blink {
+      animation: blinkEyes 4.2s ease-in-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* 화면 전환 효과 */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 스매시 화면 흔들림 */
+    @keyframes courtShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-5px, 4px); }
+      30% { transform: translate(5px, -3px); }
+      45% { transform: translate(-4px, -2px); }
+      60% { transform: translate(3px, 3px); }
+      75% { transform: translate(-2px, 1px); }
+    }
+    .shake-impact {
+      animation: courtShake 0.32s ease-out;
+    }
+
+    /* 미니맵 및 낙하 펄스 */
+    @keyframes pulseRing {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.3s ease-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+  </style>
 </head>
-<body class="bg-amber-50 min-h-screen flex flex-col items-center justify-center p-4">
+<body class="min-h-screen flex flex-col">
 
-    <!-- 앱 컨테이너 -->
-    <div id="app" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-amber-200 flex flex-col relative" style="height: 750px;">
+  <!-- ==================== 1. 첫 화면 (시작 화면) ==================== -->
+  <section id="startScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="screen-enter w-full max-w-xl bg-cream border-4 border-[#3B2D24] rounded-[2rem] shadow-[0_12px_0_#3B2D24] p-6 sm:p-10 text-center relative overflow-hidden">
+      <!-- 배경 장식 원 -->
+      <div class="absolute -top-12 -left-12 w-36 h-36 bg-[#FDE68A]/50 rounded-full pointer-events-none"></div>
+      <div class="absolute -bottom-14 -right-14 w-44 h-44 bg-[#A7F3D0]/50 rounded-full pointer-events-none"></div>
 
-        <!-- 1. 첫 화면 (인트로) -->
-        <div id="intro-screen" class="absolute inset-0 z-20 bg-gradient-to-b from-amber-100 to-amber-200 flex flex-col items-center justify-center p-6 text-center">
-            <!-- 하잉~ 캐릭터 -->
-            <div class="relative mb-6 animate-bounce-gentle">
-                <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white px-4 py-1.5 rounded-full shadow-md text-amber-600 text-sm font-bold border-2 border-amber-300">
-                    ✨ 하잉~ ✨
-                </div>
-                <!-- 곰돌이 캐릭터 SVG -->
-                <div class="w-40 h-40 bg-amber-200 rounded-full border-4 border-amber-400 flex items-center justify-center relative shadow-inner overflow-hidden">
-                    <!-- 귀 -->
-                    <div class="absolute -top-3 left-6 w-12 h-12 bg-amber-300 rounded-full border-3 border-amber-400"></div>
-                    <div class="absolute -top-3 right-6 w-12 h-12 bg-amber-300 rounded-full border-3 border-amber-400"></div>
-                    <!-- 얼굴 -->
-                    <div class="flex flex-col items-center justify-center mt-2">
-                        <div class="flex space-x-6 mb-2">
-                            <div class="w-4 h-6 bg-stone-800 rounded-full"></div>
-                            <div class="w-4 h-6 bg-stone-800 rounded-full"></div>
-                        </div>
-                        <div class="w-12 h-8 bg-pink-300 rounded-full flex items-center justify-center border-2 border-stone-800">
-                            <div class="w-6 h-4 bg-rose-600 rounded-full"></div>
-                        </div>
-                    </div>
-                    <!-- 발소매 -->
-                    <div class="absolute bottom-2 left-4 w-10 h-10 bg-amber-300 rounded-full border-2 border-amber-400 flex items-center justify-center text-xs">🐾</div>
-                    <div class="absolute bottom-2 right-4 w-10 h-10 bg-amber-300 rounded-full border-2 border-amber-400 flex items-center justify-center text-xs">🐾</div>
-                </div>
-            </div>
+      <!-- 상단 배지 -->
+      <div class="relative inline-flex items-center gap-2 bg-emerald-600 text-white font-jua text-base sm:text-lg px-5 py-1.5 rounded-full border-2 border-[#3B2D24] shadow-[0_3px_0_#3B2D24] mb-5">
+        <span>🏸 우리 학교 배드민턴 동아리</span>
+      </div>
 
-            <h1 class="text-2xl font-bold text-stone-800 mb-2 leading-relaxed">
-                배드민턴 동아리 경기를<br>시작하시겠습니까?
-            </h1>
-            <p class="text-stone-600 text-sm mb-8">
-                귀여운 곰돌이와 함께 네트 앞 기술을 배워봐요!
-            </p>
+      <!-- 중앙 캐릭터 (사진 속 포즈 완벽 재현: 양팔 번쩍 + 하잉~ + 반짝이) -->
+      <div class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-2">
+        <!-- 둥실둥실 떠다니는 셔틀콕들 -->
+        <svg class="float-anim absolute top-10 -left-2 w-10 h-10 sm:w-12 sm:h-12 drop-shadow" viewBox="0 0 64 64">
+          <g transform="rotate(35 32 32)">
+            <path d="M18 14 L46 14 L38 42 L26 42 Z" fill="#FFFFFF" stroke="#1C1613" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="25" y1="14" x2="29" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <line x1="32" y1="14" x2="32" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <line x1="39" y1="14" x2="35" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <rect x="24" y="34" width="16" height="4" fill="#EF4444" stroke="#1C1613" stroke-width="1.5"/>
+            <circle cx="32" cy="48" r="8" fill="#FCE8D0" stroke="#1C1613" stroke-width="3"/>
+          </g>
+        </svg>
 
-            <button onclick="startGame()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-4 rounded-2xl shadow-lg transition-all text-xl flex items-center justify-center space-x-2">
-                <span>🏸</span>
-                <span>시작하기</span>
-            </button>
-        </div>
+        <svg class="float-anim-slow absolute bottom-12 -right-2 w-9 h-9 sm:w-11 sm:h-11 drop-shadow" viewBox="0 0 64 64">
+          <g transform="rotate(-125 32 32)">
+            <path d="M18 14 L46 14 L38 42 L26 42 Z" fill="#FFFFFF" stroke="#1C1613" stroke-width="3" stroke-linejoin="round"/>
+            <line x1="25" y1="14" x2="29" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <line x1="32" y1="14" x2="32" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <line x1="39" y1="14" x2="35" y2="42" stroke="#1C1613" stroke-width="1.8"/>
+            <rect x="24" y="34" width="16" height="4" fill="#10B981" stroke="#1C1613" stroke-width="1.5"/>
+            <circle cx="32" cy="48" r="8" fill="#FCE8D0" stroke="#1C1613" stroke-width="3"/>
+          </g>
+        </svg>
 
-        <!-- 2. 메인 시범 화면 -->
-        <div id="main-screen" class="flex-1 flex flex-col hidden bg-stone-900 text-white relative overflow-hidden">
-            
-            <!-- 상단 헤더 -->
-            <div class="bg-stone-800 px-4 py-3 flex items-center justify-between border-b border-stone-700">
-                <div class="flex items-center space-x-2">
-                    <span class="text-xl">🏸</span>
-                    <span class="font-bold text-amber-400">배드민턴 동아리 기술 시범</span>
-                </div>
-                <button onclick="goIntro()" class="text-xs bg-stone-700 hover:bg-stone-600 px-3 py-1.5 rounded-lg text-stone-300">
-                    처음으로
-                </button>
-            </div>
+        <!-- 사진 속 캐릭터 SVG -->
+        <svg viewBox="0 0 260 270" class="w-full h-full overflow-visible">
+          <!-- 머리 위 "하잉~" 텍스트 -->
+          <text x="130" y="48" text-anchor="middle" font-family="'Jua', sans-serif" font-size="38" fill="#1C1613" letter-spacing="1">하잉~</text>
 
-            <!-- 시각화 코트 영역 -->
-            <div class="flex-1 court-bg relative flex flex-col items-center justify-between p-4 overflow-hidden border-b-4 border-emerald-950">
-                <!-- 코트 라인 및 네트 -->
-                <div class="absolute inset-x-6 top-12 bottom-12 border-2 border-white/40 rounded-lg flex flex-col justify-between pointer-events-none">
-                    <!-- 하프라인 -->
-                    <div class="absolute inset-x-0 top-1/2 h-0.5 bg-white/30"></div>
-                </div>
-                
-                <!-- 네트 -->
-                <div class="absolute top-1/2 inset-x-0 -translate-y-1/2 h-6 bg-white/10 border-y-2 border-white/80 flex items-center justify-center z-10 shadow-lg">
-                    <div class="text-[10px] tracking-widest text-white/70 font-bold">NET (네트)</div>
-                </div>
+          <!-- 양쪽 반짝이 (노란색 4각 별) -->
+          <g class="sparkle-anim" transform="translate(36, 95)">
+            <path d="M0,-20 C3,-5 5,-3 20,0 C5,3 3,5 0,20 C-3,5 -5,3 -20,0 C-5,-3 -3,-5 0,-20 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+          </g>
+          <g class="sparkle-anim-delay" transform="translate(224, 90)">
+            <path d="M0,-20 C3,-5 5,-3 20,0 C5,3 3,5 0,20 C-3,5 -5,3 -20,0 C-5,-3 -3,-5 0,-20 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/>
+          </g>
 
-                <!-- 낙하 지점 마커 (애니메이션 타겟) -->
-                <div id="landing-spot" class="absolute hidden z-10 transition-all duration-500 flex flex-col items-center">
-                    <div class="w-6 h-6 bg-red-500 rounded-full animate-ping absolute"></div>
-                    <div class="w-5 h-5 bg-red-600 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold shadow-lg">📍</div>
-                    <div id="landing-label" class="bg-red-600 text-white text-xs px-2 py-0.5 rounded-md mt-1 shadow-md whitespace-nowrap">낙하 지점</div>
-                </div>
+          <!-- 캐릭터 몸통 그룹 -->
+          <g class="char-breathe">
+            <!-- 몸통 + 머리 + 둥근 귀 -->
+            <path d="M 65 245
+                     C 56 205, 58 148, 68 122
+                     C 58 110, 62 84, 82 82
+                     C 94 81, 102 88, 106 94
+                     C 120 88, 140 88, 154 94
+                     C 158 88, 166 81, 178 82
+                     C 198 84, 202 110, 192 122
+                     C 202 148, 204 205, 195 245 Z"
+                  fill="#FCE8D0" stroke="#1C1613" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
 
-                <!-- 셔틀콕 -->
-                <div id="shuttlecock" class="absolute hidden z-20 text-2xl transition-all duration-700">
-                    🏸
-                </div>
+            <!-- 하얀 둥근 배 무늬 -->
+            <ellipse cx="130" cy="236" rx="43" ry="30" fill="#FFFFFF"/>
 
-                <!-- 캐릭터 영역 (네트 앞) -->
-                <div class="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center" id="character-container">
-                    <!-- 말풍선 -->
-                    <div id="speech-bubble" class="absolute -top-10 bg-white text-stone-900 text-xs font-bold px-3 py-1 rounded-full shadow-lg border border-amber-300 whitespace-nowrap transition-all opacity-0 scale-90">
-                        기술 준비!
-                    </div>
-                    <!-- 캐릭터 아바타 -->
-                    <div id="character-avatar" class="w-24 h-24 bg-amber-200 rounded-full border-3 border-amber-400 flex items-center justify-center relative shadow-xl">
-                        <div class="absolute -top-2 left-3 w-7 h-7 bg-amber-300 rounded-full border-2 border-amber-400"></div>
-                        <div class="absolute -top-2 right-3 w-7 h-7 bg-amber-300 rounded-full border-2 border-amber-400"></div>
-                        <div class="flex flex-col items-center justify-center">
-                            <div class="flex space-x-3 mb-1">
-                                <div class="w-2.5 h-3.5 bg-stone-800 rounded-full"></div>
-                                <div class="w-2.5 h-3.5 bg-stone-800 rounded-full"></div>
-                            </div>
-                            <div class="w-7 h-4 bg-pink-300 rounded-full flex items-center justify-center">
-                                <div class="w-3 h-2 bg-rose-600 rounded-full"></div>
-                            </div>
-                        </div>
-                        <div class="absolute -bottom-1 text-xs">🏸</div>
-                    </div>
-                </div>
+            <!-- 얼굴 -->
+            <!-- 눈 (위로 반짝이는 큰 타원형 눈) -->
+            <g class="char-blink">
+              <!-- 왼쪽 눈 -->
+              <ellipse cx="101" cy="126" rx="14" ry="11" fill="#1C1613" transform="rotate(-10 101 126)"/>
+              <ellipse cx="100" cy="123" rx="9" ry="5.8" fill="#FFFFFF" transform="rotate(-10 100 123)"/>
+              <!-- 오른쪽 눈 -->
+              <ellipse cx="159" cy="126" rx="14" ry="11" fill="#1C1613" transform="rotate(10 159 126)"/>
+              <ellipse cx="160" cy="123" rx="9" ry="5.8" fill="#FFFFFF" transform="rotate(10 160 123)"/>
+            </g>
 
-                <!-- 코트 안내 텍스트 -->
-                <div class="z-0 text-white/50 text-xs font-semibold tracking-wider uppercase mt-2">
-                    Badminton Court View
-                </div>
-            </div>
+            <!-- 볼 터치 (복숭아빛 타원형 홍조) -->
+            <ellipse cx="83" cy="154" rx="19" ry="12" fill="#FBA982" opacity="0.88"/>
+            <ellipse cx="177" cy="154" rx="19" ry="12" fill="#FBA982" opacity="0.88"/>
 
-            <!-- 기술 설명 패널 -->
-            <div class="bg-stone-800 px-4 py-3 border-t border-stone-700 flex items-center justify-between">
-                <div>
-                    <h3 id="tech-title" class="text-amber-400 font-bold text-base">기술을 선택해주세요!</h3>
-                    <p id="tech-desc" class="text-stone-300 text-xs">버튼을 누르면 캐릭터가 네트 앞에서 시범을 보여줍니다.</p>
-                </div>
-            </div>
+            <!-- 신나게 벌린 입 (핑크색) -->
+            <path d="M 120 150 Q 130 144 140 150 L 136 180 Q 130 186 124 180 Z"
+                  fill="#EE7E99" stroke="#1C1613" stroke-width="3.8" stroke-linejoin="round"/>
+            <!-- 주둥이 (ω 모양) -->
+            <path d="M 118 148 Q 118 139 130 140 Q 142 139 142 148 Q 136 154 130 149 Q 124 154 118 148 Z"
+                  fill="#FFFFFF" stroke="#1C1613" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- 코 -->
+            <ellipse cx="130" cy="139" rx="5" ry="2.8" fill="#1C1613"/>
 
-            <!-- 6가지 기술 선택 버튼 그리드 -->
-            <div class="bg-stone-900 p-4 grid grid-cols-3 gap-2.5">
-                <button onclick="selectTech('clear')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">↗️</span>
-                    <span class="text-xs font-bold text-amber-300">클리어</span>
-                </button>
-                <button onclick="selectTech('push')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">⚡</span>
-                    <span class="text-xs font-bold text-amber-300">푸시</span>
-                </button>
-                <button onclick="selectTech('smash')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">💥</span>
-                    <span class="text-xs font-bold text-amber-300">스매시</span>
-                </button>
-                <button onclick="selectTech('drop')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">💧</span>
-                    <span class="text-xs font-bold text-amber-300">드롭</span>
-                </button>
-                <button onclick="selectTech('hairpin')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">📌</span>
-                    <span class="text-xs font-bold text-amber-300">헤어핀</span>
-                </button>
-                <button onclick="selectTech('drive')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
-                    <span class="text-lg mb-1">🚀</span>
-                    <span class="text-xs font-bold text-amber-300">드라이브</span>
-                </button>
-            </div>
-        </div>
+            <!-- 왼팔 (위로 번쩍 + 발바닥 젤리) -->
+            <g transform="rotate(-18 68 188)">
+              <path d="M 52 212 C 42 180, 44 138, 60 135 C 76 132, 82 168, 86 206"
+                    fill="#FCE8D0" stroke="#1C1613" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 육구(발바닥 젤리) -->
+              <circle cx="54" cy="150" r="3.1" fill="#FBA982"/>
+              <circle cx="61" cy="146" r="3.2" fill="#FBA982"/>
+              <circle cx="68" cy="149" r="3.1" fill="#FBA982"/>
+              <ellipse cx="62" cy="158" rx="6.2" ry="5" fill="#FBA982"/>
+            </g>
 
+            <!-- 오른팔 (위로 번쩍 + 발바닥 젤리) -->
+            <g transform="rotate(18 192 188)">
+              <path d="M 208 212 C 218 180, 216 138, 200 135 C 184 132, 178 168, 174 206"
+                    fill="#FCE8D0" stroke="#1C1613" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 육구(발바닥 젤리) -->
+              <circle cx="192" cy="149" r="3.1" fill="#FBA982"/>
+              <circle cx="199" cy="146" r="3.2" fill="#FBA982"/>
+              <circle cx="206" cy="150" r="3.1" fill="#FBA982"/>
+              <ellipse cx="198" cy="158" rx="6.2" ry="5" fill="#FBA982"/>
+            </g>
+
+            <!-- 바닥 라인 살짝 가리개 -->
+            <rect x="52" y="242" width="156" height="14" fill="transparent"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 메인 문구 (요구사항 정확히 일치) -->
+      <h1 class="font-jua text-2xl sm:text-4xl text-[#2B211A] leading-snug mb-6 break-keep">
+        배드민턴 동아리 경기를<br class="sm:hidden" /> 시작하시겠습니까?
+      </h1>
+
+      <!-- 시작하기 버튼 -->
+      <button id="startBtn"
+        class="btn-pop relative inline-flex items-center justify-center gap-2 w-full sm:w-auto px-12 py-4 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-jua text-2xl sm:text-3xl rounded-2xl border-4 border-[#2B211A] shadow-[0_7px_0_#2B211A] active:shadow-[0_2px_0_#2B211A] cursor-pointer">
+        <span>시작하기</span>
+        <span class="text-xl">🏸</span>
+      </button>
+
+      <p class="text-xs sm:text-sm text-[#7A6351] mt-5 font-medium">
+        클리어 · 푸시 · 스매시 · 드롭 · 헤어핀 · 드라이브의 궤적을 한눈에 배워보세요!
+      </p>
     </div>
+  </section>
 
-    <!-- JavaScript 로직 -->
-    <script>
-        const techData = {
-            clear: {
-                name: "클리어 (Clear)",
-                desc: "상대방 코트 깊숙한 백바운더리 라인으로 높고 멀리 공을 보냅니다.",
-                bubble: "높고 멀리 슝~!",
-                startPos: { top: '42%', left: '50%' },
-                landPos: { top: '15%', left: '50%' },
-                shuttlePath: [ {top:'42%', left:'50%'}, {top:'25%', left:'50%'}, {top:'15%', left:'50%'} ]
-            },
-            push: {
-                name: "푸시 (Push)",
-                desc: "네트 위로 떠오른 공을 빠르게 손목 스냅으로 상대방 코트 빈곳에 내리꽂습니다.",
-                bubble: "빠르게 콕! ⚡",
-                startPos: { top: '45%', left: '50%' },
-                landPos: { top: '65%', left: '35%' },
-                shuttlePath: [ {top:'45%', left:'50%'}, {top:'65%', left:'35%'} ]
-            },
-            smash: {
-                name: "스매시 (Smash)",
-                desc: "가장 강력한 공격 기술! 높은 타점에서 상대를 압도하는 강한 스파이크!",
-                bubble: "강력한 스매시! 💥",
-                startPos: { top: '42%', left: '50%' },
-                landPos: { top: '75%', left: '50%' },
-                shuttlePath: [ {top:'42%', left:'50%'}, {top:'75%', left:'50%'} ]
-            },
-            drop: {
-                name: "드롭 (Drop)",
-                desc: "상대를 속이기 위해 강하게 치는 척하다가 네트 바로 앞에 살짝 떨어뜨립니다.",
-                bubble: "살살 툭... 💧",
-                startPos: { top: '42%', left: '50%' },
-                landPos: { top: '56%', left: '60%' },
-                shuttlePath: [ {top:'42%', left:'50%'}, {top:'56%', left:'60%'} ]
-            },
-            hairpin: {
-                name: "헤어핀 (Hairpin)",
-                desc: "네트 바로 앞에서 상대방 네트 바짝 붙여 헤어핀 모양의 곡선으로 넘깁니다.",
-                bubble: "네트 바짝 핀! 📌",
-                startPos: { top: '48%', left: '48%' },
-                landPos: { top: '53%', left: '52%' },
-                shuttlePath: [ {top:'48%', left:'48%'}, {top:'53%', left:'52%'} ]
-            },
-            drive: {
-                name: "드라이브 (Drive)",
-                desc: "네트와 평행하게 빠르고 낮게 총알처럼 상대방 코트로 밀어냅니다.",
-                bubble: "총알 같이 슛! 🚀",
-                startPos: { top: '42%', left: '50%' },
-                landPos: { top: '60%', left: '80%' },
-                shuttlePath: [ {top:'42%', left:'50%'}, {top:'60%', left:'80%'} ]
-            }
-        };
+  <!-- ==================== 2. 메인 기술 시범 화면 ==================== -->
+  <main id="mainScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
+    
+    <!-- 상단 바 -->
+    <header class="bg-cream border-3 border-[#3B2D24] rounded-2xl px-4 py-3 shadow-[0_5px_0_#3B2D24] flex flex-wrap items-center justify-between gap-3" style="border-width:3px;">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500 border-2 border-[#3B2D24] flex items-center justify-center text-xl shadow-[0_2px_0_#3B2D24]">
+          🏸
+        </div>
+        <div>
+          <h2 class="font-jua text-xl sm:text-2xl text-[#2B211A] leading-none">배드민턴 동아리 기술 시범</h2>
+          <p class="text-xs text-[#7A6351] mt-0.5">귀여운 에이스 곰돌이와 함께하는 6가지 핵심 기술!</p>
+        </div>
+      </div>
 
-        function startGame() {
-            document.getElementById('intro-screen').classList.add('hidden');
-            document.getElementById('main-screen').classList.remove('hidden');
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn"
+          class="btn-pop px-3.5 py-2 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A] border-2 border-[#3B2D24] shadow-[0_3px_0_#3B2D24] font-jua text-sm sm:text-base flex items-center gap-1.5 cursor-pointer">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText">소리 ON</span>
+        </button>
+        <button id="homeBtn"
+          class="btn-pop px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 border-2 border-[#3B2D24] shadow-[0_3px_0_#3B2D24] font-jua text-sm sm:text-base cursor-pointer">
+          처음으로
+        </button>
+      </div>
+    </header>
+
+    <!-- 메인 코트 스테이지 카드 -->
+    <section class="bg-cream rounded-3xl border-[#3B2D24] shadow-[0_8px_0_#3B2D24] p-3 sm:p-4 flex flex-col gap-3" style="border-width:4px;">
+      
+      <!-- 코트 상단 컨트롤 바 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2">
+          <span id="stageBadge" class="font-jua text-sm sm:text-base px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border-2 border-emerald-700/30">
+            대기 중 · 기술을 골라주세요!
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="replayBtn" disabled
+            class="btn-pop disabled:opacity-45 disabled:cursor-not-allowed px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 border-2 border-[#3B2D24] shadow-[0_2px_0_#3B2D24] font-jua text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+            <span>🔄</span> 다시 보기
+          </button>
+          <button id="slowMoBtn"
+            class="btn-pop px-3 py-1.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-[#3B2D24] shadow-[0_2px_0_#3B2D24] font-jua text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+            <span>🐢</span> <span id="slowMoLabel">느리게 보기 (0.5x)</span>
+          </button>
+          <button id="compareBtn"
+            class="btn-pop px-3 py-1.5 rounded-xl bg-white hover:bg-purple-50 border-2 border-[#3B2D24] shadow-[0_2px_0_#3B2D24] font-jua text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+            <span>📊</span> <span id="compareLabel">이전 궤적 비교</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG 측면 뷰 배드민턴 체육관 스테이지 -->
+      <div id="courtStageWrap" class="w-full rounded-2xl overflow-hidden border-3 border-[#3B2D24] bg-[#E8F4FA] shadow-inner" style="border-width:3px;">
+        <svg id="courtSvg" viewBox="0 0 960 440" class="w-full h-auto block select-none">
+          <defs>
+            <!-- 체육관 조명 -->
+            <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E0F2FE"/>
+              <stop offset="68%" stop-color="#F8FAFC"/>
+              <stop offset="100%" stop-color="#E2E8F0"/>
+            </linearGradient>
+            <!-- 우드 플로어 -->
+            <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E8BE84"/>
+              <stop offset="100%" stop-color="#D49E5A"/>
+            </linearGradient>
+            <!-- 배드민턴 코트 매트 -->
+            <linearGradient id="courtMatGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#14B88A"/>
+              <stop offset="100%" stop-color="#0D8B67"/>
+            </linearGradient>
+            <!-- 네트 그물 패턴 -->
+            <pattern id="netPattern" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#FFFFFF" stroke-width="1.2" opacity="0.72"/>
+            </pattern>
+            <!-- 조명 광선 -->
+            <linearGradient id="lampGlow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#FEF9C3" stop-opacity="0"/>
+            </linearGradient>
+            <!-- 글로우 필터 -->
+            <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- 체육관 배경 벽면 -->
+          <rect x="0" y="0" width="960" height="315" fill="url(#wallGrad)"/>
+
+          <!-- 체육관 창문 장식 -->
+          <g opacity="0.65">
+            <rect x="70" y="45" width="110" height="125" rx="8" fill="#BAE6FD" stroke="#94A3B8" stroke-width="4"/>
+            <line x1="125" y1="45" x2="125" y2="170" stroke="#94A3B8" stroke-width="3"/>
+            <line x1="70" y1="108" x2="180" y2="108" stroke="#94A3B8" stroke-width="3"/>
+
+            <rect x="235" y="45" width="110" height="125" rx="8" fill="#BAE6FD" stroke="#94A3B8" stroke-width="4"/>
+            <line x1="290" y1="45" x2="290" y2="170" stroke="#94A3B8" stroke-width="3"/>
+            <line x1="235" y1="108" x2="345" y2="108" stroke="#94A3B8" stroke-width="3"/>
+
+            <rect x="615" y="45" width="110" height="125" rx="8" fill="#BAE6FD" stroke="#94A3B8" stroke-width="4"/>
+            <line x1="670" y1="45" x2="670" y2="170" stroke="#94A3B8" stroke-width="3"/>
+            <line x1="615" y1="108" x2="725" y2="108" stroke="#94A3B8" stroke-width="3"/>
+
+            <rect x="780" y="45" width="110" height="125" rx="8" fill="#BAE6FD" stroke="#94A3B8" stroke-width="4"/>
+            <line x1="835" y1="45" x2="835" y2="170" stroke="#94A3B8" stroke-width="3"/>
+            <line x1="780" y1="108" x2="890" y2="108" stroke="#94A3B8" stroke-width="3"/>
+          </g>
+
+          <!-- 벽 하단 우드 몰딩 -->
+          <rect x="0" y="255" width="960" height="60" fill="#E9D5B7"/>
+          <line x1="0" y1="255" x2="960" y2="255" stroke="#BFA07A" stroke-width="3"/>
+
+          <!-- 천장 조명 -->
+          <g>
+            <polygon points="220,16 320,16 390,260 150,260" fill="url(#lampGlow)"/>
+            <polygon points="640,16 740,16 810,260 570,260" fill="url(#lampGlow)"/>
+            <rect x="210" y="8" width="120" height="12" rx="4" fill="#64748B"/>
+            <rect x="220" y="16" width="100" height="6" rx="2" fill="#FEF08A"/>
+            <rect x="630" y="8" width="120" height="12" rx="4" fill="#64748B"/>
+            <rect x="640" y="16" width="100" height="6" rx="2" fill="#FEF08A"/>
+          </g>
+
+          <!-- 체육관 우드 플로어 -->
+          <rect x="0" y="315" width="960" height="125" fill="url(#woodGrad)"/>
+          <g stroke="#C68E49" stroke-width="1.5" opacity="0.45">
+            <line x1="0" y1="335" x2="960" y2="335"/>
+            <line x1="0" y1="358" x2="960" y2="358"/>
+            <line x1="0" y1="384" x2="960" y2="384"/>
+            <line x1="0" y1="412" x2="960" y2="412"/>
+          </g>
+
+          <!-- 배드민턴 코트 매트 (측면 입체 사다리꼴) -->
+          <polygon points="56,332 904,332 940,398 20,398" fill="url(#courtMatGrad)" stroke="#0A664C" stroke-width="3"/>
+
+          <!-- 상대 코트 구역 은은한 색상 구분 (오른쪽 x:480 ~ 900) -->
+          <!-- 앞쪽 코트 (네트 앞: 480 ~ 605) -->
+          <polygon points="480,332 605,332 612,398 480,398" fill="#34D399" opacity="0.18"/>
+          <!-- 중간 코트 (중위: 605 ~ 765) -->
+          <polygon points="605,332 765,332 782,398 612,398" fill="#FDE047" opacity="0.14"/>
+          <!-- 뒤쪽 코트 (후위: 765 ~ 904) -->
+          <polygon points="765,332 904,332 940,398 782,398" fill="#FB923C" opacity="0.16"/>
+
+          <!-- 코트 흰색 라인들 -->
+          <g stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round">
+            <!-- 백 바운더리 라인 (좌/우) -->
+            <line x1="60" y1="334" x2="26" y2="396"/>
+            <line x1="900" y1="334" x2="934" y2="396"/>
+            <!-- 숏 서비스 라인 (좌/우) -->
+            <line x1="355" y1="334" x2="348" y2="396" stroke-width="3" opacity="0.9"/>
+            <line x1="605" y1="334" x2="612" y2="396" stroke-width="3" opacity="0.9"/>
+            <!-- 중간 가이드 라인 (점선) -->
+            <line x1="765" y1="334" x2="782" y2="396" stroke-width="2" stroke-dasharray="6,6" opacity="0.65"/>
+            <!-- 센터 라인 / 외곽선 -->
+            <line x1="56" y1="332" x2="904" y2="332" stroke-width="3"/>
+            <line x1="20" y1="398" x2="940" y2="398" stroke-width="4"/>
+          </g>
+
+          <!-- 바닥 구역 라벨 (명확하게 표시) -->
+          <g font-family="'Jua', sans-serif" text-anchor="middle">
+            <!-- 우리 편 라벨 -->
+            <text x="235" y="424" font-size="14" fill="#5C4430">우리 편 코트 (시범 구역)</text>
+
+            <!-- 상대 코트 구역 라벨 -->
+            <text x="545" y="370" font-size="15" fill="#FFFFFF" stroke="#065F46" stroke-width="3" paint-order="stroke">앞쪽 코트</text>
+            <text x="545" y="387" font-size="11.5" fill="#ECFDF5">(네트 앞)</text>
+
+            <text x="692" y="370" font-size="15" fill="#FFFFFF" stroke="#065F46" stroke-width="3" paint-order="stroke">중간 코트</text>
+            <text x="692" y="387" font-size="11.5" fill="#ECFDF5">(중위)</text>
+
+            <text x="842" y="370" font-size="15" fill="#FFFFFF" stroke="#065F46" stroke-width="3" paint-order="stroke">뒤쪽 코트</text>
+            <text x="842" y="387" font-size="11.5" fill="#ECFDF5">(후위)</text>
+
+            <!-- 라인 이름 라벨 -->
+            <text x="608" y="423" font-size="12" fill="#4B382A">숏 서비스 라인</text>
+            <line x1="608" y1="400" x2="608" y2="410" stroke="#4B382A" stroke-width="1.8"/>
+
+            <text x="895" y="423" font-size="12" fill="#4B382A">백 바운더리 라인(엔드라인)</text>
+            <line x1="922" y1="400" x2="922" y2="410" stroke="#4B382A" stroke-width="1.8"/>
+          </g>
+
+          <!-- ==================== 이전 궤적 비교 레이어 ==================== -->
+          <g id="prevTrailLayer" opacity="0.5"></g>
+
+          <!-- ==================== 현재 궤적 레이어 ==================== -->
+          <g id="activeTrailLayer">
+            <path id="guidePath" d="" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10,8" stroke-linecap="round" opacity="0"/>
+            <path id="liveTrailPath" d="" fill="none" stroke="#FDE047" stroke-width="5" stroke-linecap="round" opacity="0"/>
+          </g>
+
+          <!-- ==================== 캐릭터 (왼쪽 코트) ==================== -->
+          <g id="playerWrapper" transform="translate(320, 275)">
+            <!-- 바닥 그림자 -->
+            <ellipse id="playerShadow" cx="0" cy="84" rx="46" ry="11" fill="#064E3B" opacity="0.32"/>
+
+            <!-- 캐릭터 본체 이동/점프/기울기 그룹 -->
+            <g id="playerBody">
+              <g class="char-breathe">
+                <!-- 왼팔 (균형 잡기) -->
+                <g id="leftArmGroup" transform="translate(-36, 18) rotate(-25)">
+                  <path d="M 4 0 C -12 8, -22 24, -14 34 C -6 40, 8 28, 12 10"
+                        fill="#FCE8D0" stroke="#1C1613" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="-11" cy="28" r="2.2" fill="#FBA982"/>
+                  <circle cx="-6" cy="30" r="2.2" fill="#FBA982"/>
+                  <ellipse cx="-8" cy="23" rx="4" ry="3.2" fill="#FBA982"/>
+                </g>
+
+                <!-- 둥근 몸통 + 머리 + 귀 -->
+                <path d="M -42 82
+                         C -48 50, -46 4, -36 -18
+                         C -46 -28, -42 -52, -26 -54
+                         C -16 -55, -10 -48, -6 -43
+                         C 6 -48, 22 -48, 32 -43
+                         C 36 -48, 42 -55, 52 -54
+                         C 68 -52, 72 -28, 62 -18
+                         C 72 4, 74 50, 68 82 Z"
+                      transform="translate(-13, 0)"
+                      fill="#FCE8D0" stroke="#1C1613" stroke-width="4" stroke-linejoin="round"/>
+
+                <!-- 하얀 배 -->
+                <ellipse cx="0" cy="68" rx="31" ry="20" fill="#FFFFFF"/>
+
+                <!-- 얼굴 -->
+                <g class="char-blink" transform="translate(8, -12)">
+                  <!-- 왼쪽 눈 -->
+                  <ellipse id="eyeL" cx="-16" cy="-4" rx="10" ry="8" fill="#1C1613" transform="rotate(-6 -16 -4)"/>
+                  <ellipse id="eyeLShine" cx="-15" cy="-6" rx="6.2" ry="4" fill="#FFFFFF" transform="rotate(-6 -15 -6)"/>
+                  <!-- 오른쪽 눈 -->
+                  <ellipse id="eyeR" cx="22" cy="-4" rx="10" ry="8" fill="#1C1613" transform="rotate(6 22 -4)"/>
+                  <ellipse id="eyeRShine" cx="23" cy="-6" rx="6.2" ry="4" fill="#FFFFFF" transform="rotate(6 23 -6)"/>
+                </g>
+
+                <!-- 볼 터치 -->
+                <ellipse cx="-18" cy="8" rx="13" ry="8" fill="#FBA982" opacity="0.88"/>
+                <ellipse cx="38" cy="8" rx="13" ry="8" fill="#FBA982" opacity="0.88"/>
+
+                <!-- 입 -->
+                <path id="playerMouth" d="M 3 5 Q 11 1 19 5 L 16 25 Q 11 29 6 25 Z"
+                      fill="#EE7E99" stroke="#1C1613" stroke-width="3.2" stroke-linejoin="round"/>
+                <!-- 주둥이 -->
+                <path d="M 2 3 Q 2 -4 11 -3 Q 20 -4 20 3 Q 15 8 11 4 Q 7 8 2 3 Z"
+                      fill="#FFFFFF" stroke="#1C1613" stroke-width="2.6" stroke-linejoin="round"/>
+                <ellipse cx="11" cy="-3" rx="3.8" ry="2.2" fill="#1C1613"/>
+
+                <!-- 발 -->
+                <ellipse cx="-18" cy="82" rx="14" ry="7" fill="#FCE8D0" stroke="#1C1613" stroke-width="3.5"/>
+                <ellipse cx="22" cy="82" rx="14" ry="7" fill="#FCE8D0" stroke="#1C1613" stroke-width="3.5"/>
+
+                <!-- 오른팔 + 배드민턴 라켓 (기술마다 회전!) -->
+                <g id="racketArmGroup" transform="translate(36, 16) rotate(-35)">
+                  <!-- 팔 -->
+                  <path d="M -8 6 C 8 2, 24 -4, 30 -16 C 36 -26, 22 -34, 12 -24 C 4 -16, -4 -8, -10 2"
+                        fill="#FCE8D0" stroke="#1C1613" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- 육구 -->
+                  <circle cx="22" cy="-18" r="2.2" fill="#FBA982"/>
+                  <ellipse cx="17" cy="-14" rx="3.6" ry="2.8" fill="#FBA982"/>
+
+                  <!-- 배드민턴 라켓 -->
+                  <g id="racketSvg" transform="translate(24, -22) rotate(-25)">
+                    <!-- 그립 -->
+                    <rect x="-3" y="-6" width="6" height="22" rx="2" fill="#3B82F6" stroke="#1C1613" stroke-width="2"/>
+                    <!-- 샤프트 -->
+                    <line x1="0" y1="-6" x2="0" y2="-48" stroke="#1C1613" stroke-width="3" stroke-linecap="round"/>
+                    <!-- 라켓 헤드 (스트링) -->
+                    <ellipse cx="0" cy="-70" rx="15" ry="22" fill="#FFFFFF" fill-opacity="0.3" stroke="#EF4444" stroke-width="4"/>
+                    <ellipse cx="0" cy="-70" rx="13" ry="20" fill="none" stroke="#1C1613" stroke-width="1.5"/>
+                    <!-- 그물 줄 -->
+                    <g stroke="#64748B" stroke-width="0.9" opacity="0.8">
+                      <line x1="-8" y1="-84" x2="-8" y2="-56"/>
+                      <line x1="0" y1="-90" x2="0" y2="-50"/>
+                      <line x1="8" y1="-84" x2="8" y2="-56"/>
+                      <line x1="-13" y1="-78" x2="13" y2="-78"/>
+                      <line x1="-15" y1="-70" x2="15" y2="-70"/>
+                      <line x1="-13" y1="-62" x2="13" y2="-62"/>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 반짝이 (열정/성공) -->
+                <g class="sparkle-anim" transform="translate(-48, -42) scale(0.55)">
+                  <path d="M0,-20 C3,-5 5,-3 20,0 C5,3 3,5 0,20 C-3,5 -5,3 -20,0 C-5,-3 -3,-5 0,-20 Z" fill="#FDE047" stroke="#F59E0B" stroke-width="2"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- 캐릭터 말풍선 -->
+            <g id="speechBubble" transform="translate(0, -108)">
+              <rect x="-125" y="-34" width="250" height="44" rx="22" fill="#FFFFFF" stroke="#1C1613" stroke-width="3.5"/>
+              <polygon points="-10,10 10,10 0,24" fill="#FFFFFF" stroke="#1C1613" stroke-width="3.5" stroke-linejoin="round"/>
+              <line x1="-8" y1="9" x2="8" y2="9" stroke="#FFFFFF" stroke-width="4.5"/>
+              <text id="speechText" x="0" y="-5" text-anchor="middle" font-family="'Jua', sans-serif" font-size="18" fill="#1C1613">아래에서 보여줄 기술을 골라줘! ✨</text>
+            </g>
+          </g>
+
+          <!-- ==================== 배드민턴 네트 (중앙 x=480) ==================== -->
+          <g id="badmintonNet">
+            <!-- 네트 기둥 (뒤쪽 입체감) -->
+            <rect x="476" y="218" width="8" height="150" rx="2" fill="#475569" stroke="#1E293B" stroke-width="2"/>
+            <!-- 네트 그물망 -->
+            <rect x="473" y="228" width="14" height="72" fill="url(#netPattern)" stroke="#CBD5E1" stroke-width="1"/>
+            <!-- 네트 상단 흰 테이프 (강조) -->
+            <rect x="471" y="222" width="18" height="9" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+            <!-- 네트 기둥 받침대 -->
+            <ellipse cx="480" cy="368" rx="14" ry="5" fill="#1E293B" opacity="0.5"/>
+            <text x="480" y="211" text-anchor="middle" font-family="'Jua', sans-serif" font-size="13" fill="#334155">네트</text>
+          </g>
+
+          <!-- ==================== 타격/착지 이펙트 레이어 ==================== -->
+          <g id="impactFxLayer"></g>
+          <g id="landingMarkerLayer"></g>
+
+          <!-- ==================== 날아가는 셔틀콕 ==================== -->
+          <g id="shuttlecock" transform="translate(360, 260)" opacity="0">
+            <g transform="rotate(90)">
+              <path d="M-11 -16 L11 -16 L6 6 L-6 6 Z" fill="#FFFFFF" stroke="#1C1613" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="-5" y1="-16" x2="-3" y2="6" stroke="#1C1613" stroke-width="1.2"/>
+              <line x1="0" y1="-16" x2="0" y2="6" stroke="#1C1613" stroke-width="1.2"/>
+              <line x1="5" y1="-16" x2="3" y2="6" stroke="#1C1613" stroke-width="1.2"/>
+              <rect x="-7" y="0" width="14" height="3.2" fill="#EF4444" stroke="#1C1613" stroke-width="1"/>
+              <circle cx="0" cy="10" r="6" fill="#FCE8D0" stroke="#1C1613" stroke-width="2.2"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 6가지 기술 선택 버튼 -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 pt-1">
+        <button data-skill="clear" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-sky-100 hover:bg-sky-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M4 22 Q 30 -8 56 22" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="30" y1="12" x2="30" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#0C4A6E]">클리어</span>
+          <span class="text-[11px] font-bold text-sky-800/80">높고 멀리!</span>
+        </button>
+
+        <button data-skill="push" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-amber-100 hover:bg-amber-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M10 10 L44 23" fill="none" stroke="#D97706" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="26" y1="13" x2="26" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#78350F]">푸시</span>
+          <span class="text-[11px] font-bold text-amber-800/80">톡 밀어넣기</span>
+        </button>
+
+        <button data-skill="smash" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-rose-100 hover:bg-rose-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M8 4 L52 24" fill="none" stroke="#E11D48" stroke-width="4" stroke-linecap="round"/>
+            <line x1="30" y1="13" x2="30" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#881337]">스매시</span>
+          <span class="text-[11px] font-bold text-rose-800/80">강력 내리꽂기</span>
+        </button>
+
+        <button data-skill="drop" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-teal-100 hover:bg-teal-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M6 12 Q 28 2 40 24" fill="none" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="30" y1="13" x2="30" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#134E4A]">드롭</span>
+          <span class="text-[11px] font-bold text-teal-800/80">살짝 앞쪽에</span>
+        </button>
+
+        <button data-skill="hairpin" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-violet-100 hover:bg-violet-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M20 22 Q 30 -2 40 24" fill="none" stroke="#7C3AED" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="30" y1="11" x2="30" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#4C1D95]">헤어핀</span>
+          <span class="text-[11px] font-bold text-violet-800/80">네트 코앞 ∩</span>
+        </button>
+
+        <button data-skill="drive" class="skill-btn btn-pop p-3 rounded-2xl border-3 border-[#3B2D24] bg-orange-100 hover:bg-orange-200 shadow-[0_4px_0_#3B2D24] flex flex-col items-center gap-1 cursor-pointer" style="border-width:3px;">
+          <svg viewBox="0 0 60 28" class="w-12 h-6">
+            <path d="M6 12 L54 14" fill="none" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="30" y1="13" x2="30" y2="25" stroke="#475569" stroke-width="2.2"/>
+          </svg>
+          <span class="font-jua text-lg sm:text-xl text-[#7C2D12]">드라이브</span>
+          <span class="text-[11px] font-bold text-orange-800/80">수평 빠른샷</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 하단 정보 카드 + Top-down 미니맵 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 기술 상세 카드 (8칸) -->
+      <div class="lg:col-span-8 bg-cream rounded-3xl border-[#3B2D24] shadow-[0_6px_0_#3B2D24] p-5 flex flex-col justify-between gap-4" style="border-width:3.5px;">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5 mb-2">
+            <h3 id="infoTitle" class="font-jua text-2xl sm:text-3xl text-[#2B211A]">기술을 선택해 보세요!</h3>
+            <span id="infoTag" class="font-jua text-sm px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border-2 border-emerald-600/30">
+              시범 대기 중
+            </span>
+          </div>
+          <p id="infoDesc" class="text-sm sm:text-base text-[#4B3A2E] leading-relaxed">
+            위의 6가지 기술 버튼 중 하나를 누르면, 귀여운 캐릭터가 네트 앞에서 직접 시범을 보이고 셔틀콕이 상대 코트의 어디에 떨어지는지 정확히 보여줘요!
+          </p>
+        </div>
+
+        <!-- 높이 & 속도 게이지 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white rounded-2xl border-2 border-[#E5D5BA] p-3">
+            <div class="flex justify-between items-center text-xs font-bold text-[#6E5643] mb-1.5">
+              <span>궤적 높이</span>
+              <span id="infoHeightLabel">-</span>
+            </div>
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
+              <div id="infoHeightBar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border-2 border-[#E5D5BA] p-3">
+            <div class="flex justify-between items-center text-xs font-bold text-[#6E5643] mb-1.5">
+              <span>셔틀콕 속도</span>
+              <span id="infoSpeedLabel">-</span>
+            </div>
+            <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
+              <div id="infoSpeedBar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 낙하 구역 & 꿀팁 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-emerald-50 rounded-2xl border-2 border-emerald-200 p-3">
+            <div class="font-jua text-sm text-emerald-800 mb-0.5">📍 낙하 지점</div>
+            <p id="infoZone" class="text-xs sm:text-sm text-emerald-950 font-medium">상대 코트 구역을 확인해 보세요</p>
+          </div>
+          <div class="bg-amber-50 rounded-2xl border-2 border-amber-200 p-3">
+            <div class="font-jua text-sm text-amber-800 mb-0.5">💡 동아리 꿀팁</div>
+            <p id="infoTip" class="text-xs sm:text-sm text-amber-950 font-medium">느리게 보기(0.5x)와 이전 궤적 비교를 활용하면 더 잘 보여요!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 위에서 본 배드민턴 코트 미니맵 (4칸) -->
+      <div class="lg:col-span-4 bg-cream rounded-3xl border-[#3B2D24] shadow-[0_6px_0_#3B2D24] p-4 flex flex-col items-center justify-center gap-2" style="border-width:3.5px;">
+        <div class="w-full flex items-center justify-between px-1">
+          <h4 class="font-jua text-lg text-[#2B211A]">위에서 본 코트 (미니맵)</h4>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Top-down</span>
+        </div>
+
+        <svg id="minimapSvg" viewBox="0 0 320 185" class="w-full h-auto rounded-xl border-2 border-[#3B2D24] bg-[#0F9F77]">
+          <!-- 코트 외곽선 -->
+          <rect x="16" y="16" width="288" height="153" fill="#12B084" stroke="#FFFFFF" stroke-width="3"/>
+          <!-- 복식 사이드 라인 -->
+          <line x1="16" y1="30" x2="304" y2="30" stroke="#FFFFFF" stroke-width="1.5" opacity="0.75"/>
+          <line x1="16" y1="155" x2="304" y2="155" stroke="#FFFFFF" stroke-width="1.5" opacity="0.75"/>
+          <!-- 센터 라인 -->
+          <line x1="16" y1="92.5" x2="112" y2="92.5" stroke="#FFFFFF" stroke-width="1.5"/>
+          <line x1="208" y1="92.5" x2="304" y2="92.5" stroke="#FFFFFF" stroke-width="1.5"/>
+          <!-- 숏 서비스 라인 -->
+          <line x1="112" y1="16" x2="112" y2="169" stroke="#FFFFFF" stroke-width="2"/>
+          <line x1="208" y1="16" x2="208" y2="169" stroke="#FFFFFF" stroke-width="2"/>
+          <!-- 상대 코트 구역 표시 -->
+          <text x="184" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#ECFDF5">앞</text>
+          <text x="232" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#ECFDF5">중간</text>
+          <text x="280" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#ECFDF5">뒤</text>
+
+          <!-- 중앙 네트 -->
+          <line x1="160" y1="10" x2="160" y2="175" stroke="#1E293B" stroke-width="5"/>
+          <line x1="160" y1="10" x2="160" y2="175" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5,4"/>
+
+          <!-- 우리 편 캐릭터 위치 표시 -->
+          <circle cx="128" cy="92.5" r="9" fill="#FCE8D0" stroke="#1C1613" stroke-width="2.5"/>
+          <text x="128" y="95.5" text-anchor="middle" font-size="9" font-weight="900" fill="#1C1613">나</text>
+
+          <!-- 미니맵 화살표 궤적 -->
+          <line id="miniPath" x1="128" y1="92.5" x2="128" y2="92.5" stroke="#FDE047" stroke-width="3" stroke-dasharray="4,3" opacity="0"/>
+
+          <!-- 상대 코트 낙하 타깃 -->
+          <g id="miniTarget" opacity="0" transform="translate(240, 92.5)">
+            <circle class="pulse-ring" cx="0" cy="0" r="10" fill="none" stroke="#FDE047" stroke-width="3"/>
+            <circle cx="0" cy="0" r="7" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+          </g>
+        </svg>
+
+        <p id="miniCaption" class="text-xs text-[#7A6351] font-medium text-center">
+          기술을 선택하면 상대 코트의 낙하 구역이 반짝여요!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== 1. 6가지 기술 데이터 ====================
+    const SKILLS = {
+      clear: {
+        name: '클리어 (Clear)',
+        shortName: '클리어',
+        tag: '수비 · 전개형',
+        bubble: '클리어~!',
+        color: '#0284C7',
+        trailColor: '#38BDF8',
+        zoneShort: '뒤쪽 코트 (후위)',
+        zoneDesc: '상대 코트 뒤쪽 (엔드라인 근처 후위)',
+        heightLabel: '매우 높음 (5/5)',
+        heightPct: 100,
+        speedLabel: '보통 (3/5)',
+        speedPct: 60,
+        desc: '셔틀콕을 높고 멀리 보내 상대방을 코트 맨 뒤로 밀어내는 기본 기술이에요.',
+        tip: '상대방이 네트 앞에 붙어 있을 때 사용하면 빈 공간을 크게 만들 수 있어요!',
+        duration: 1250,
+        // 캐릭터 포즈
+        playerStart: { x: 300, y: 275, rot: -6 },
+        playerHit: { x: 325, y: 268, rot: -10, armRot: -95 },
+        // 베지어 궤적 (2차)
+        start: { x: 368, y: 215 },
+        ctrl: { x: 540, y: -15 },
+        end: { x: 878, y: 360 },
+        miniEnd: { x: 286, y: 92.5 },
+        sound: 'clear',
+      },
+      push: {
+        name: '푸시 (Push)',
+        shortName: '푸시',
+        tag: '공격형 네트',
+        bubble: '푸시 톡!',
+        color: '#D97706',
+        trailColor: '#FBBF24',
+        zoneShort: '앞~중간 코트',
+        zoneDesc: '상대 코트 앞~중간 코트 (숏 서비스 라인 뒤~중위)',
+        heightLabel: '낮음 (1.5/5)',
+        heightPct: 30,
+        speedLabel: '빠름 (4/5)',
+        speedPct: 80,
+        desc: '네트 위로 뜬 셔틀콕을 손목 힘으로 상대 앞~중간 빈 공간에 빠르게 밀어 넣는 기술이에요.',
+        tip: '크게 휘두르지 말고 손목 스냅으로 짧고 간결하게 치는 게 핵심!',
+        duration: 580,
+        playerStart: { x: 375, y: 275, rot: 4 },
+        playerHit: { x: 400, y: 272, rot: 8, armRot: -25 },
+        start: { x: 438, y: 212 },
+        ctrl: { x: 515, y: 212 },
+        end: { x: 640, y: 362 },
+        miniEnd: { x: 222, y: 92.5 },
+        sound: 'push',
+      },
+      smash: {
+        name: '스매시 (Smash)',
+        shortName: '스매시',
+        tag: '필살 공격형',
+        bubble: '강력한 스매시!',
+        color: '#E11D48',
+        trailColor: '#FB7185',
+        zoneShort: '중간 코트 (중위)',
+        zoneDesc: '상대 코트 중간 코트 (강하게 내리꽂히는 중위 구역)',
+        heightLabel: '급강하 직선',
+        heightPct: 45,
+        speedLabel: '매우 빠름 (5/5)',
+        speedPct: 100,
+        desc: '최고 타점에서 온 힘을 실어 상대 코트 바닥으로 강하게 내리꽂는 결정구예요.',
+        tip: '어깨가 아니라 몸통 회전과 손목 스냅을 함께 쓰면 더 강력해져요!',
+        duration: 420,
+        playerStart: { x: 315, y: 275, rot: -5 },
+        playerHit: { x: 345, y: 225, rot: 14, armRot: 35 },
+        start: { x: 392, y: 175 },
+        ctrl: { x: 530, y: 226 },
+        end: { x: 695, y: 362 },
+        miniEnd: { x: 238, y: 92.5 },
+        sound: 'smash',
+        shake: true,
+      },
+      drop: {
+        name: '드롭 (Drop)',
+        shortName: '드롭',
+        tag: '전술 페인트',
+        bubble: '살짝 드롭!',
+        color: '#0D9488',
+        trailColor: '#2DD4BF',
+        zoneShort: '앞쪽 코트 (네트 앞)',
+        zoneDesc: '상대 코트 앞쪽 코트 (숏 서비스 라인 앞, 네트 가까운 구역)',
+        heightLabel: '낮음 (2/5)',
+        heightPct: 40,
+        speedLabel: '느림~보통 (2/5)',
+        speedPct: 40,
+        desc: '클리어·스매시처럼 보이다가 힘을 빼서 네트 바로 너머 앞쪽에 떨어뜨리는 기술이에요.',
+        tip: '상대가 뒤로 물러나 있을 때 쓰면 진짜 잘 통해요!',
+        duration: 920,
+        playerStart: { x: 315, y: 275, rot: -4 },
+        playerHit: { x: 340, y: 268, rot: 4, armRot: -45 },
+        start: { x: 382, y: 210 },
+        ctrl: { x: 495, y: 192 },
+        end: { x: 565, y: 362 },
+        miniEnd: { x: 192, y: 92.5 },
+        sound: 'drop',
+      },
+      hairpin: {
+        name: '헤어핀 (Hairpin)',
+        shortName: '헤어핀',
+        tag: '섬세한 네트',
+        bubble: '섬세한 헤어핀!',
+        color: '#7C3AED',
+        trailColor: '#A78BFA',
+        zoneShort: '네트 바로 앞 (최전위)',
+        zoneDesc: '상대 코트 네트 바로 앞 (최전위 바닥)',
+        heightLabel: '짧고 높게 꺾임 (∩)',
+        heightPct: 55,
+        speedLabel: '아주 느림 (1/5)',
+        speedPct: 20,
+        desc: '네트 바로 앞에서 셔틀콕을 살살 올려 U자 곡선으로 상대 네트 코앞에 뚝 떨어뜨리는 기술이에요.',
+        tip: '힘을 빼고 셔틀콕 밑부분을 가볍게 감아올린다는 느낌으로 쳐보세요!',
+        duration: 1050,
+        playerStart: { x: 392, y: 282, rot: 12 },
+        playerHit: { x: 416, y: 286, rot: 18, armRot: -15 },
+        start: { x: 446, y: 274 },
+        ctrl: { x: 480, y: 162 },
+        end: { x: 516, y: 362 },
+        miniEnd: { x: 175, y: 92.5 },
+        sound: 'hairpin',
+      },
+      drive: {
+        name: '드라이브 (Drive)',
+        shortName: '드라이브',
+        tag: '빠른 랠리형',
+        bubble: '빠른 드라이브!',
+        color: '#EA580C',
+        trailColor: '#FB923C',
+        zoneShort: '중간~뒤쪽 코트',
+        zoneDesc: '상대 코트 중간~뒤쪽 코트 (평평하게 빠르게 뻗어 깊숙이 낙하)',
+        heightLabel: '수평 · 낮음 (1/5)',
+        heightPct: 22,
+        speedLabel: '매우 빠름 (4.5/5)',
+        speedPct: 90,
+        desc: '셔틀콕을 네트 높이에 맞춰 수평으로 빠르게 주고받으며 주도권을 잡는 기술이에요.',
+        tip: '복식 경기에서 특히 많이 쓰이니 라켓을 항상 가슴~어깨 높이로 들고 준비해요!',
+        duration: 500,
+        playerStart: { x: 345, y: 275, rot: 3 },
+        playerHit: { x: 368, y: 275, rot: 6, armRot: 8 },
+        start: { x: 408, y: 222 },
+        ctrl: { x: 590, y: 208 },
+        end: { x: 805, y: 358 },
+        miniEnd: { x: 264, y: 92.5 },
+        sound: 'drive',
+      },
+    };
+
+    // ==================== 2. 상태 변수 ====================
+    let audioCtx = null;
+    let soundEnabled = true;
+    let isSlowMo = false;
+    let isCompareOn = false;
+    let currentSkillKey = null;
+    let prevSkillKey = null;
+    let animFrameId = null;
+
+    // DOM 참조
+    const startScreen = document.getElementById('startScreen');
+    const mainScreen = document.getElementById('mainScreen');
+    const startBtn = document.getElementById('startBtn');
+    const homeBtn = document.getElementById('homeBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const soundText = document.getElementById('soundText');
+
+    const replayBtn = document.getElementById('replayBtn');
+    const slowMoBtn = document.getElementById('slowMoBtn');
+    const compareBtn = document.getElementById('compareBtn');
+    const stageBadge = document.getElementById('stageBadge');
+    const courtStageWrap = document.getElementById('courtStageWrap');
+
+    const playerWrapper = document.getElementById('playerWrapper');
+    const playerBody = document.getElementById('playerBody');
+    const playerShadow = document.getElementById('playerShadow');
+    const racketArmGroup = document.getElementById('racketArmGroup');
+    const speechText = document.getElementById('speechText');
+
+    const shuttlecock = document.getElementById('shuttlecock');
+    const guidePath = document.getElementById('guidePath');
+    const liveTrailPath = document.getElementById('liveTrailPath');
+    const prevTrailLayer = document.getElementById('prevTrailLayer');
+    const impactFxLayer = document.getElementById('impactFxLayer');
+    const landingMarkerLayer = document.getElementById('landingMarkerLayer');
+
+    const miniPath = document.getElementById('miniPath');
+    const miniTarget = document.getElementById('miniTarget');
+    const miniCaption = document.getElementById('miniCaption');
+
+    // ==================== 3. Web Audio API 효과음 ====================
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
         }
-
-        function goIntro() {
-            document.getElementById('main-screen').classList.add('hidden');
-            document.getElementById('intro-screen').classList.remove('hidden');
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
         }
+      } catch (e) {
+        // 오디오 미지원 환경 무시
+      }
+    }
 
-        function selectTech(key) {
-            const data = techData[key];
-            if (!data) return;
+    function playSound(type) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
 
-            // 텍스트 업데이트
-            document.getElementById('tech-title').innerText = data.name;
-            document.getElementById('tech-desc').innerText = data.desc;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
 
-            // 말풍선 표시
-            const bubble = document.getElementById('speech-bubble');
-            bubble.innerText = data.bubble;
-            bubble.classList.remove('opacity-0', 'scale-90');
-            bubble.classList.add('opacity-100', 'scale-100');
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === 'smash') {
+        // 강렬한 "팡!" 타격음
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.22);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'clear') {
+        // 시원한 "슝~"
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'push' || type === 'drive') {
+        // 짧고 경쾌한 "착!"
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.09);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'drop' || type === 'hairpin') {
+        // 부드러운 "톡!"
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === 'land') {
+        // 착지 시 경쾌한 띵!
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.14);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
 
-            // 캐릭터 애니메이션 효과
-            const avatar = document.getElementById('character-avatar');
-            avatar.classList.add('animate-smash');
-            setTimeout(() => {
-                avatar.classList.remove('animate-smash');
-            }, 600);
+    // ==================== 4. 2차 베지어 곡선 계산 ====================
+    function getBezierPoint(t, p0, p1, p2) {
+      const inv = 1 - t;
+      return {
+        x: inv * inv * p0.x + 2 * inv * t * p1.x + t * t * p2.x,
+        y: inv * inv * p0.y + 2 * inv * t * p1.y + t * t * p2.y,
+      };
+    }
 
-            // 셔틀콕 및 낙하 지점 엘리먼트
-            const shuttle = document.getElementById('shuttlecock');
-            const landingSpot = document.getElementById('landing-spot');
-            const landingLabel = document.getElementById('landing-label');
+    function getBezierTangent(t, p0, p1, p2) {
+      return {
+        x: 2 * (1 - t) * (p1.x - p0.x) + 2 * t * (p2.x - p1.x),
+        y: 2 * (1 - t) * (p1.y - p0.y) + 2 * t * (p2.y - p1.y),
+      };
+    }
 
-            // 초기 위치 설정
-            shuttle.style.top = data.startPos.top;
-            shuttle.style.left = data.startPos.left;
-            shuttle.classList.remove('hidden');
-            landingSpot.classList.add('hidden');
+    function buildPathString(skill) {
+      return `M ${skill.start.x} ${skill.start.y} Q ${skill.ctrl.x} ${skill.ctrl.y} ${skill.end.x} ${skill.end.y}`;
+    }
 
-            // 셔틀콕 이동 애니메이션
-            setTimeout(() => {
-                shuttle.style.top = data.landPos.top;
-                shuttle.style.left = data.landPos.left;
-            }, 50);
+    // ==================== 5. 이펙트 생성 함수 ====================
+    function showHitSpark(x, y, color) {
+      impactFxLayer.innerHTML = `
+        <g transform="translate(${x}, ${y})">
+          <circle cx="0" cy="0" r="18" fill="${color}" opacity="0.35">
+            <animate attributeName="r" from="6" to="34" dur="0.28s" fill="freeze"/>
+            <animate attributeName="opacity" from="0.7" to="0" dur="0.28s" fill="freeze"/>
+          </circle>
+          <path d="M0,-24 L4,-4 L24,0 L4,4 L0,24 L-4,4 L-24,0 L-4,-4 Z" fill="#FDE047" stroke="#FFFFFF" stroke-width="1.5">
+            <animate attributeName="opacity" from="1" to="0" dur="0.32s" fill="freeze"/>
+          </path>
+        </g>
+      `;
+    }
 
-            // 낙하 지점 표시
-            setTimeout(() => {
-                landingSpot.style.top = data.landPos.top;
-                landingSpot.style.left = data.landPos.left;
-                landingLabel.innerText = `${data.name} 낙하!`;
-                landingSpot.classList.remove('hidden');
-                
-                // 말풍선 숨기기
-                setTimeout(() => {
-                    bubble.classList.remove('opacity-100', 'scale-100');
-                    bubble.classList.add('opacity-0', 'scale-90');
-                }, 1500);
-            }, 700);
+    function showLandingMarker(skill) {
+      const { x, y } = skill.end;
+      landingMarkerLayer.innerHTML = `
+        <g transform="translate(${x}, ${y})">
+          <!-- 동심원 타깃 링 -->
+          <ellipse cx="0" cy="0" rx="18" ry="6" fill="none" stroke="${skill.trailColor}" stroke-width="3.5" class="pulse-ring"/>
+          <ellipse cx="0" cy="0" rx="12" ry="4" fill="${skill.color}" stroke="#FFFFFF" stroke-width="2"/>
+          <!-- 반짝이 -->
+          <path d="M-24,-10 L-20,-18 L-16,-10 L-8,-6 L-16,-2 L-20,6 L-24,-2 L-32,-6 Z" fill="#FDE047" opacity="0.9">
+            <animate attributeName="opacity" from="1" to="0.2" dur="1.1s" repeatCount="indefinite"/>
+          </path>
+          <!-- 위치 핀 라벨 -->
+          <g transform="translate(0, -34)">
+            <rect x="-56" y="-22" width="112" height="28" rx="14" fill="#1C1613" stroke="#FFFFFF" stroke-width="2.5"/>
+            <polygon points="-6,6 6,6 0,14" fill="#1C1613"/>
+            <text x="0" y="-3" text-anchor="middle" font-family="'Jua', sans-serif" font-size="13.5" fill="#FDE047">여기에 낙하!</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function updatePrevTrail() {
+      prevTrailLayer.innerHTML = '';
+      if (!isCompareOn || !prevSkillKey || prevSkillKey === currentSkillKey) return;
+      const pSkill = SKILLS[prevSkillKey];
+      const d = buildPathString(pSkill);
+      prevTrailLayer.innerHTML = `
+        <path d="${d}" fill="none" stroke="${pSkill.trailColor}" stroke-width="4" stroke-dasharray="7,7" stroke-linecap="round"/>
+        <circle cx="${pSkill.end.x}" cy="${pSkill.end.y}" r="7" fill="${pSkill.color}" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="${pSkill.end.x}" y="${pSkill.end.y - 12}" text-anchor="middle" font-family="'Jua', sans-serif" font-size="12" fill="#FFFFFF" stroke="#1C1613" stroke-width="3" paint-order="stroke">이전: ${pSkill.shortName}</text>
+      `;
+    }
+
+    // ==================== 6. 정보 카드 & 미니맵 업데이트 ====================
+    function updateInfoPanel(skill) {
+      document.getElementById('infoTitle').textContent = skill.name;
+      const tagEl = document.getElementById('infoTag');
+      tagEl.textContent = skill.tag;
+      tagEl.style.backgroundColor = skill.trailColor + '33';
+      tagEl.style.color = '#1C1613';
+      tagEl.style.borderColor = skill.color;
+
+      document.getElementById('infoDesc').textContent = skill.desc;
+      document.getElementById('infoZone').textContent = skill.zoneDesc;
+      document.getElementById('infoTip').textContent = skill.tip;
+
+      document.getElementById('infoHeightLabel').textContent = skill.heightLabel;
+      document.getElementById('infoHeightBar').style.width = skill.heightPct + '%';
+      document.getElementById('infoSpeedLabel').textContent = skill.speedLabel;
+      document.getElementById('infoSpeedBar').style.width = skill.speedPct + '%';
+
+      // 미니맵 업데이트
+      miniPath.setAttribute('x2', skill.miniEnd.x);
+      miniPath.setAttribute('y2', skill.miniEnd.y);
+      miniPath.setAttribute('opacity', '1');
+      miniTarget.setAttribute('transform', `translate(${skill.miniEnd.x}, ${skill.miniEnd.y})`);
+      miniTarget.setAttribute('opacity', '1');
+      miniCaption.textContent = `낙하 구역: ${skill.zoneShort}`;
+    }
+
+    // ==================== 7. 기술 애니메이션 실행 ====================
+    function playSkill(skillKey) {
+      const skill = SKILLS[skillKey];
+      if (!skill) return;
+
+      // 이전 애니메이션 즉시 취소
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+
+      // 이전 기술 기록
+      if (currentSkillKey && currentSkillKey !== skillKey) {
+        prevSkillKey = currentSkillKey;
+      }
+      currentSkillKey = skillKey;
+      replayBtn.disabled = false;
+
+      // 버튼 활성화 스타일
+      document.querySelectorAll('.skill-btn').forEach(btn => {
+        const isActive = btn.dataset.skill === skillKey;
+        btn.style.transform = isActive ? 'translateY(-3px) scale(1.03)' : '';
+        btn.style.boxShadow = isActive ? `0 6px 0 ${skill.color}` : '0 4px 0 #3B2D24';
+      });
+
+      // UI 텍스트 & 말풍선
+      stageBadge.textContent = `${skill.shortName} 시범 중 · ${skill.zoneShort}`;
+      speechText.textContent = skill.bubble;
+      updateInfoPanel(skill);
+      updatePrevTrail();
+
+      // 가이드 점선 설정
+      const pathStr = buildPathString(skill);
+      guidePath.setAttribute('d', pathStr);
+      guidePath.setAttribute('opacity', '0.45');
+      liveTrailPath.setAttribute('d', `M ${skill.start.x} ${skill.start.y}`);
+      liveTrailPath.setAttribute('stroke', skill.trailColor);
+      liveTrailPath.setAttribute('opacity', '0.95');
+      landingMarkerLayer.innerHTML = '';
+
+      // 캐릭터 타격 위치로 이동 + 스윙
+      playerWrapper.setAttribute('transform', `translate(${skill.playerHit.x}, ${skill.playerHit.y})`);
+      playerBody.setAttribute('transform', `rotate(${skill.playerHit.rot})`);
+      racketArmGroup.setAttribute('transform', `translate(36, 16) rotate(${skill.playerHit.armRot})`);
+      playerShadow.setAttribute('cy', 275 - skill.playerHit.y + 84);
+
+      // 효과음 & 스매시 진동
+      playSound(skill.sound);
+      showHitSpark(skill.start.x, skill.start.y, skill.trailColor);
+      if (skill.shake) {
+        courtStageWrap.classList.remove('shake-impact');
+        void courtStageWrap.offsetWidth;
+        courtStageWrap.classList.add('shake-impact');
+      }
+
+      // 셔틀콕 표시
+      shuttlecock.setAttribute('opacity', '1');
+      const totalDuration = isSlowMo ? skill.duration * 2 : skill.duration;
+      const startTime = performance.now();
+      let liveD = `M ${skill.start.x} ${skill.start.y}`;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / totalDuration, 1);
+
+        // 현재 위치와 진행 방향 각도
+        const pt = getBezierPoint(progress, skill.start, skill.ctrl, skill.end);
+        const tan = getBezierTangent(progress, skill.start, skill.ctrl, skill.end);
+        const angle = (Math.atan2(tan.y, tan.x) * 180) / Math.PI;
+
+        shuttlecock.setAttribute('transform', `translate(${pt.x}, ${pt.y}) rotate(${angle})`);
+        liveD += ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+        liveTrailPath.setAttribute('d', liveD);
+
+        if (progress < 1) {
+          animFrameId = requestAnimationFrame(step);
+        } else {
+          animFrameId = null;
+          playSound('land');
+          showLandingMarker(skill);
+          // 캐릭터 부드럽게 착지 자세로 복귀
+          playerWrapper.setAttribute('transform', `translate(${skill.playerStart.x}, 275)`);
+          playerBody.setAttribute('transform', `rotate(0)`);
+          playerShadow.setAttribute('cy', '84');
+          racketArmGroup.setAttribute('transform', `translate(36, 16) rotate(-30)`);
         }
-    </script>
+      }
+
+      animFrameId = requestAnimationFrame(step);
+    }
+
+    // ==================== 8. 이벤트 리스너 ====================
+    startBtn.addEventListener('click', () => {
+      initAudio();
+      playSound('click');
+      startScreen.classList.add('hidden');
+      mainScreen.classList.remove('hidden');
+      mainScreen.classList.add('screen-enter');
+    });
+
+    homeBtn.addEventListener('click', () => {
+      playSound('click');
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      mainScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      soundText.textContent = soundEnabled ? '소리 ON' : '소리 OFF';
+      if (soundEnabled) {
+        initAudio();
+        playSound('click');
+      }
+    });
+
+    replayBtn.addEventListener('click', () => {
+      if (currentSkillKey) playSkill(currentSkillKey);
+    });
+
+    slowMoBtn.addEventListener('click', () => {
+      isSlowMo = !isSlowMo;
+      playSound('click');
+      slowMoBtn.classList.toggle('bg-amber-200', isSlowMo);
+      slowMoBtn.classList.toggle('bg-white', !isSlowMo);
+      document.getElementById('slowMoLabel').textContent = isSlowMo ? '느리게 켜짐 (0.5x)' : '느리게 보기 (0.5x)';
+    });
+
+    compareBtn.addEventListener('click', () => {
+      isCompareOn = !isCompareOn;
+      playSound('click');
+      compareBtn.classList.toggle('bg-purple-200', isCompareOn);
+      compareBtn.classList.toggle('bg-white', !isCompareOn);
+      document.getElementById('compareLabel').textContent = isCompareOn ? '비교 켜짐' : '이전 궤적 비교';
+      updatePrevTrail();
+    });
+
+    document.querySelectorAll('.skill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        initAudio();
+        playSkill(btn.dataset.skill);
+      });
+    });
+  </script>
 </body>
 </html>
