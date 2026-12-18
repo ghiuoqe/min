@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>배드민턴 동아리 기술 시범</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts: Jua -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            touch-action: manipulation;
+        }
+        .court-bg {
+            background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+        }
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-bounce-gentle {
+            animation: bounce-gentle 1.5s infinite ease-in-out;
+        }
+        @keyframes smash-move {
+            0% { transform: translate(0, 0) scale(1); }
+            30% { transform: translate(20px, -40px) scale(1.1) rotate(15deg); }
+            60% { transform: translate(-30px, 10px) scale(0.9) rotate(-10deg); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        .animate-smash {
+            animation: smash-move 0.6s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- 앱 컨테이너 -->
+    <div id="app" class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-amber-200 flex flex-col relative" style="height: 750px;">
+
+        <!-- 1. 첫 화면 (인트로) -->
+        <div id="intro-screen" class="absolute inset-0 z-20 bg-gradient-to-b from-amber-100 to-amber-200 flex flex-col items-center justify-center p-6 text-center">
+            <!-- 하잉~ 캐릭터 -->
+            <div class="relative mb-6 animate-bounce-gentle">
+                <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white px-4 py-1.5 rounded-full shadow-md text-amber-600 text-sm font-bold border-2 border-amber-300">
+                    ✨ 하잉~ ✨
+                </div>
+                <!-- 곰돌이 캐릭터 SVG -->
+                <div class="w-40 h-40 bg-amber-200 rounded-full border-4 border-amber-400 flex items-center justify-center relative shadow-inner overflow-hidden">
+                    <!-- 귀 -->
+                    <div class="absolute -top-3 left-6 w-12 h-12 bg-amber-300 rounded-full border-3 border-amber-400"></div>
+                    <div class="absolute -top-3 right-6 w-12 h-12 bg-amber-300 rounded-full border-3 border-amber-400"></div>
+                    <!-- 얼굴 -->
+                    <div class="flex flex-col items-center justify-center mt-2">
+                        <div class="flex space-x-6 mb-2">
+                            <div class="w-4 h-6 bg-stone-800 rounded-full"></div>
+                            <div class="w-4 h-6 bg-stone-800 rounded-full"></div>
+                        </div>
+                        <div class="w-12 h-8 bg-pink-300 rounded-full flex items-center justify-center border-2 border-stone-800">
+                            <div class="w-6 h-4 bg-rose-600 rounded-full"></div>
+                        </div>
+                    </div>
+                    <!-- 발소매 -->
+                    <div class="absolute bottom-2 left-4 w-10 h-10 bg-amber-300 rounded-full border-2 border-amber-400 flex items-center justify-center text-xs">🐾</div>
+                    <div class="absolute bottom-2 right-4 w-10 h-10 bg-amber-300 rounded-full border-2 border-amber-400 flex items-center justify-center text-xs">🐾</div>
+                </div>
+            </div>
+
+            <h1 class="text-2xl font-bold text-stone-800 mb-2 leading-relaxed">
+                배드민턴 동아리 경기를<br>시작하시겠습니까?
+            </h1>
+            <p class="text-stone-600 text-sm mb-8">
+                귀여운 곰돌이와 함께 네트 앞 기술을 배워봐요!
+            </p>
+
+            <button onclick="startGame()" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-4 rounded-2xl shadow-lg transition-all text-xl flex items-center justify-center space-x-2">
+                <span>🏸</span>
+                <span>시작하기</span>
+            </button>
+        </div>
+
+        <!-- 2. 메인 시범 화면 -->
+        <div id="main-screen" class="flex-1 flex flex-col hidden bg-stone-900 text-white relative overflow-hidden">
+            
+            <!-- 상단 헤더 -->
+            <div class="bg-stone-800 px-4 py-3 flex items-center justify-between border-b border-stone-700">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🏸</span>
+                    <span class="font-bold text-amber-400">배드민턴 동아리 기술 시범</span>
+                </div>
+                <button onclick="goIntro()" class="text-xs bg-stone-700 hover:bg-stone-600 px-3 py-1.5 rounded-lg text-stone-300">
+                    처음으로
+                </button>
+            </div>
+
+            <!-- 시각화 코트 영역 -->
+            <div class="flex-1 court-bg relative flex flex-col items-center justify-between p-4 overflow-hidden border-b-4 border-emerald-950">
+                <!-- 코트 라인 및 네트 -->
+                <div class="absolute inset-x-6 top-12 bottom-12 border-2 border-white/40 rounded-lg flex flex-col justify-between pointer-events-none">
+                    <!-- 하프라인 -->
+                    <div class="absolute inset-x-0 top-1/2 h-0.5 bg-white/30"></div>
+                </div>
+                
+                <!-- 네트 -->
+                <div class="absolute top-1/2 inset-x-0 -translate-y-1/2 h-6 bg-white/10 border-y-2 border-white/80 flex items-center justify-center z-10 shadow-lg">
+                    <div class="text-[10px] tracking-widest text-white/70 font-bold">NET (네트)</div>
+                </div>
+
+                <!-- 낙하 지점 마커 (애니메이션 타겟) -->
+                <div id="landing-spot" class="absolute hidden z-10 transition-all duration-500 flex flex-col items-center">
+                    <div class="w-6 h-6 bg-red-500 rounded-full animate-ping absolute"></div>
+                    <div class="w-5 h-5 bg-red-600 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold shadow-lg">📍</div>
+                    <div id="landing-label" class="bg-red-600 text-white text-xs px-2 py-0.5 rounded-md mt-1 shadow-md whitespace-nowrap">낙하 지점</div>
+                </div>
+
+                <!-- 셔틀콕 -->
+                <div id="shuttlecock" class="absolute hidden z-20 text-2xl transition-all duration-700">
+                    🏸
+                </div>
+
+                <!-- 캐릭터 영역 (네트 앞) -->
+                <div class="absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center" id="character-container">
+                    <!-- 말풍선 -->
+                    <div id="speech-bubble" class="absolute -top-10 bg-white text-stone-900 text-xs font-bold px-3 py-1 rounded-full shadow-lg border border-amber-300 whitespace-nowrap transition-all opacity-0 scale-90">
+                        기술 준비!
+                    </div>
+                    <!-- 캐릭터 아바타 -->
+                    <div id="character-avatar" class="w-24 h-24 bg-amber-200 rounded-full border-3 border-amber-400 flex items-center justify-center relative shadow-xl">
+                        <div class="absolute -top-2 left-3 w-7 h-7 bg-amber-300 rounded-full border-2 border-amber-400"></div>
+                        <div class="absolute -top-2 right-3 w-7 h-7 bg-amber-300 rounded-full border-2 border-amber-400"></div>
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="flex space-x-3 mb-1">
+                                <div class="w-2.5 h-3.5 bg-stone-800 rounded-full"></div>
+                                <div class="w-2.5 h-3.5 bg-stone-800 rounded-full"></div>
+                            </div>
+                            <div class="w-7 h-4 bg-pink-300 rounded-full flex items-center justify-center">
+                                <div class="w-3 h-2 bg-rose-600 rounded-full"></div>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-1 text-xs">🏸</div>
+                    </div>
+                </div>
+
+                <!-- 코트 안내 텍스트 -->
+                <div class="z-0 text-white/50 text-xs font-semibold tracking-wider uppercase mt-2">
+                    Badminton Court View
+                </div>
+            </div>
+
+            <!-- 기술 설명 패널 -->
+            <div class="bg-stone-800 px-4 py-3 border-t border-stone-700 flex items-center justify-between">
+                <div>
+                    <h3 id="tech-title" class="text-amber-400 font-bold text-base">기술을 선택해주세요!</h3>
+                    <p id="tech-desc" class="text-stone-300 text-xs">버튼을 누르면 캐릭터가 네트 앞에서 시범을 보여줍니다.</p>
+                </div>
+            </div>
+
+            <!-- 6가지 기술 선택 버튼 그리드 -->
+            <div class="bg-stone-900 p-4 grid grid-cols-3 gap-2.5">
+                <button onclick="selectTech('clear')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">↗️</span>
+                    <span class="text-xs font-bold text-amber-300">클리어</span>
+                </button>
+                <button onclick="selectTech('push')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">⚡</span>
+                    <span class="text-xs font-bold text-amber-300">푸시</span>
+                </button>
+                <button onclick="selectTech('smash')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">💥</span>
+                    <span class="text-xs font-bold text-amber-300">스매시</span>
+                </button>
+                <button onclick="selectTech('drop')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">💧</span>
+                    <span class="text-xs font-bold text-amber-300">드롭</span>
+                </button>
+                <button onclick="selectTech('hairpin')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">📌</span>
+                    <span class="text-xs font-bold text-amber-300">헤어핀</span>
+                </button>
+                <button onclick="selectTech('drive')" class="bg-stone-800 hover:bg-emerald-700 border border-stone-700 hover:border-emerald-500 py-3 px-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center">
+                    <span class="text-lg mb-1">🚀</span>
+                    <span class="text-xs font-bold text-amber-300">드라이브</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        const techData = {
+            clear: {
+                name: "클리어 (Clear)",
+                desc: "상대방 코트 깊숙한 백바운더리 라인으로 높고 멀리 공을 보냅니다.",
+                bubble: "높고 멀리 슝~!",
+                startPos: { top: '42%', left: '50%' },
+                landPos: { top: '15%', left: '50%' },
+                shuttlePath: [ {top:'42%', left:'50%'}, {top:'25%', left:'50%'}, {top:'15%', left:'50%'} ]
+            },
+            push: {
+                name: "푸시 (Push)",
+                desc: "네트 위로 떠오른 공을 빠르게 손목 스냅으로 상대방 코트 빈곳에 내리꽂습니다.",
+                bubble: "빠르게 콕! ⚡",
+                startPos: { top: '45%', left: '50%' },
+                landPos: { top: '65%', left: '35%' },
+                shuttlePath: [ {top:'45%', left:'50%'}, {top:'65%', left:'35%'} ]
+            },
+            smash: {
+                name: "스매시 (Smash)",
+                desc: "가장 강력한 공격 기술! 높은 타점에서 상대를 압도하는 강한 스파이크!",
+                bubble: "강력한 스매시! 💥",
+                startPos: { top: '42%', left: '50%' },
+                landPos: { top: '75%', left: '50%' },
+                shuttlePath: [ {top:'42%', left:'50%'}, {top:'75%', left:'50%'} ]
+            },
+            drop: {
+                name: "드롭 (Drop)",
+                desc: "상대를 속이기 위해 강하게 치는 척하다가 네트 바로 앞에 살짝 떨어뜨립니다.",
+                bubble: "살살 툭... 💧",
+                startPos: { top: '42%', left: '50%' },
+                landPos: { top: '56%', left: '60%' },
+                shuttlePath: [ {top:'42%', left:'50%'}, {top:'56%', left:'60%'} ]
+            },
+            hairpin: {
+                name: "헤어핀 (Hairpin)",
+                desc: "네트 바로 앞에서 상대방 네트 바짝 붙여 헤어핀 모양의 곡선으로 넘깁니다.",
+                bubble: "네트 바짝 핀! 📌",
+                startPos: { top: '48%', left: '48%' },
+                landPos: { top: '53%', left: '52%' },
+                shuttlePath: [ {top:'48%', left:'48%'}, {top:'53%', left:'52%'} ]
+            },
+            drive: {
+                name: "드라이브 (Drive)",
+                desc: "네트와 평행하게 빠르고 낮게 총알처럼 상대방 코트로 밀어냅니다.",
+                bubble: "총알 같이 슛! 🚀",
+                startPos: { top: '42%', left: '50%' },
+                landPos: { top: '60%', left: '80%' },
+                shuttlePath: [ {top:'42%', left:'50%'}, {top:'60%', left:'80%'} ]
+            }
+        };
+
+        function startGame() {
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+        }
+
+        function goIntro() {
+            document.getElementById('main-screen').classList.add('hidden');
+            document.getElementById('intro-screen').classList.remove('hidden');
+        }
+
+        function selectTech(key) {
+            const data = techData[key];
+            if (!data) return;
+
+            // 텍스트 업데이트
+            document.getElementById('tech-title').innerText = data.name;
+            document.getElementById('tech-desc').innerText = data.desc;
+
+            // 말풍선 표시
+            const bubble = document.getElementById('speech-bubble');
+            bubble.innerText = data.bubble;
+            bubble.classList.remove('opacity-0', 'scale-90');
+            bubble.classList.add('opacity-100', 'scale-100');
+
+            // 캐릭터 애니메이션 효과
+            const avatar = document.getElementById('character-avatar');
+            avatar.classList.add('animate-smash');
+            setTimeout(() => {
+                avatar.classList.remove('animate-smash');
+            }, 600);
+
+            // 셔틀콕 및 낙하 지점 엘리먼트
+            const shuttle = document.getElementById('shuttlecock');
+            const landingSpot = document.getElementById('landing-spot');
+            const landingLabel = document.getElementById('landing-label');
+
+            // 초기 위치 설정
+            shuttle.style.top = data.startPos.top;
+            shuttle.style.left = data.startPos.left;
+            shuttle.classList.remove('hidden');
+            landingSpot.classList.add('hidden');
+
+            // 셔틀콕 이동 애니메이션
+            setTimeout(() => {
+                shuttle.style.top = data.landPos.top;
+                shuttle.style.left = data.landPos.left;
+            }, 50);
+
+            // 낙하 지점 표시
+            setTimeout(() => {
+                landingSpot.style.top = data.landPos.top;
+                landingSpot.style.left = data.landPos.left;
+                landingLabel.innerText = `${data.name} 낙하!`;
+                landingSpot.classList.remove('hidden');
+                
+                // 말풍선 숨기기
+                setTimeout(() => {
+                    bubble.classList.remove('opacity-100', 'scale-100');
+                    bubble.classList.add('opacity-0', 'scale-90');
+                }, 1500);
+            }, 700);
+        }
+    </script>
+</body>
+</html>
